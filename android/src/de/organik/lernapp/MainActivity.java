@@ -30,10 +30,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        applyBars(true, "#0b0d1d");
+        applyBars(false, "#f3efe6");
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#0b0d1d"));
+        web.setBackgroundColor(Color.parseColor("#f3efe6"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         disableForceDark(web);
@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         try {
             c = Color.parseColor(color);
         } catch (Exception e) {
-            c = dark ? Color.parseColor("#0b0d1d") : Color.parseColor("#f4f5fb");
+            c = dark ? Color.parseColor("#f3efe6") : Color.parseColor("#f4f5fb");
         }
         w.setStatusBarColor(c);
         w.setNavigationBarColor(c);

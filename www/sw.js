@@ -1,7 +1,7 @@
 /* Offline-Cache: App-Shell wird beim Installieren gespeichert, danach cache-first. */
-const CACHE = 'organik-v1.0.0';
+const CACHE = 'organik-v1.1.0';
 const FILES = [
-  './', './index.html', './manifest.webmanifest', './css/app.css', './fonts/nunito.woff2',
+  './', './index.html', './manifest.webmanifest', './css/app.css', './fonts/fraunces.woff2', './fonts/plex-sans-400.woff2', './fonts/plex-sans-500.woff2', './fonts/plex-sans-600.woff2', './fonts/plex-mono-500.woff2',
   './js/util.js', './js/alkane.js', './js/mol.js', './js/app.js', './js/games.js', './js/nomen.js',
   './js/data/ch01-05.js', './js/data/ch06-10.js', './js/data/ch11-15.js',
   './icons/icon-192.png', './icons/icon-512.png'

@@ -30,14 +30,15 @@
   /* ---------- Ergebnis ---------- */
   function resultScreen(el, o) {
     const pct = o.total ? Math.round(o.right / o.total * 100) : 0;
-    const msg = pct >= 90 ? 'Hervorragend!' : pct >= 70 ? 'Stark gemacht!' : pct >= 50 ? 'Gut – da geht noch mehr!' : 'Dranbleiben – Übung macht den Meister!';
+    const stamp = pct >= 90 ? 'Ausgezeichnet' : pct >= 70 ? 'Bestanden' : pct >= 50 ? 'Ausbaufähig' : 'Wiederholen';
+    const msg = pct >= 90 ? 'Das sitzt.' : pct >= 70 ? 'Gute Arbeit.' : pct >= 50 ? 'Auf dem richtigen Weg.' : 'Noch einmal in Ruhe ansehen.';
     el.innerHTML = `${A.topbar(o.title, { close: true })}
-      <div class="result"><div class="medal">${o.big || pct + '%'}</div><h2>${msg}</h2><p>${o.sub || `${o.right} von ${o.total} richtig`}</p></div>
+      <div class="result"><div class="medal">${o.big !== undefined ? o.big : `${o.right}<span style="color:var(--ink3)">/${o.total}</span>`}</div><br><div class="stamp ${pct >= 70 ? 'good' : ''}">${o.stampText || stamp}</div><h2>${msg}</h2><p>${o.sub || `${pct} % richtig beantwortet`}</p></div>
       <div class="stats3"><div class="stat"><b>${o.right}</b><small>richtig</small></div><div class="stat"><b>${o.total - o.right}</b><small>falsch</small></div><div class="stat"><b>+${o.xp}</b><small>XP</small></div></div>
       ${o.extra || ''}
       <div class="row mt"><button class="btn" data-back>Fertig</button><button class="btn primary" id="again">${icon('refresh')} Nochmal</button></div>`;
     el.querySelector('#again').onclick = () => { FX.tap(); A.render(); };
-    if (pct >= 70) { confetti(); FX.win(); }
+    if (pct >= 70) FX.win();
     A.addXP(o.xp);
   }
 
@@ -76,12 +77,12 @@
           else x.classList.add('dim');
         });
         if (ok) { right++; xp += 10; FX.good(); } else { wrongList.push(q); FX.bad(); }
-        showFeedback(ok ? 'good' : 'bad', ok ? pickPraise() : 'Leider falsch', q.e || '', i === qs.length - 1 ? 'Ergebnis' : 'Weiter', () => { i++; show(); });
+        showFeedback(ok ? 'good' : 'bad', ok ? pickPraise() : 'Nicht ganz', q.e || '', i === qs.length - 1 ? 'Ergebnis' : 'Weiter', () => { i++; show(); });
       }));
     };
     show();
   }
-  const PRAISE = ['Richtig!', 'Super!', 'Genau!', 'Klasse!', 'Stimmt!', 'Perfekt!'];
+  const PRAISE = ['Richtig', 'Genau', 'Stimmt', 'Korrekt'];
   function pickPraise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
 
   A.route('quiz', (el, [arg]) => {
@@ -116,7 +117,7 @@
     const ids = Object.keys(Store.data.mistakes);
     const qs = ids.map(A.questionById).filter(Boolean);
     if (!qs.length) {
-      el.innerHTML = `${A.topbar('Fehlerheft')}<div class="empty"><div class="big">🎉</div><b>Keine offenen Fehler!</b><p>Falsch beantwortete Quizfragen landen automatisch hier – bis du sie richtig beantwortest.</p><button class="btn primary" data-go="exam">Probeklausur starten</button></div>`;
+      el.innerHTML = `${A.topbar('Fehlerheft')}<div class="empty"><div class="big">0</div><b>Keine offenen Fehler</b><p>Falsch beantwortete Quizfragen landen automatisch hier – bis du sie richtig beantwortest.</p><button class="btn primary" data-go="exam">Probeklausur starten</button></div>`;
       return;
     }
     runQuiz(el, shuffle(qs).slice(0, 15), { title: 'Fehlerheft', showChapter: true });
@@ -144,7 +145,7 @@
     }
     deck = shuffle(deck);
     if (!deck.length) {
-      el.innerHTML = `${A.topbar('Karteikarten')}<div class="empty"><div class="big">✅</div><b>Für heute ist alles wiederholt.</b><p>Komm morgen wieder – oder lerne die Karten eines Kapitels.</p><button class="btn primary" data-go="learn">Zu den Kapiteln</button></div>`;
+      el.innerHTML = `${A.topbar('Karteikarten')}<div class="empty"><div class="big">0</div><b>Für heute ist alles wiederholt</b><p>Komm morgen wieder – oder lerne die Karten eines Kapitels.</p><button class="btn primary" data-go="learn">Zu den Kapiteln</button></div>`;
       return;
     }
     let i = 0, known = 0, firstTry = 0;
@@ -155,7 +156,7 @@
       if (i >= deck.length) {
         if (again.length) { deck = deck.concat(again.splice(0)); }
         else {
-          return resultScreen(el, { title, right: firstTry, total: unique, big: '🧠', sub: `${unique} Karten gelernt – ${firstTry} davon auf Anhieb`, xp: 5 });
+          return resultScreen(el, { title, right: firstTry, total: unique, big: unique, stampText: 'Gelernt', sub: `${unique} Karten gelernt – ${firstTry} davon auf Anhieb`, xp: 5 });
         }
       }
       const it = deck[i];
@@ -208,7 +209,7 @@
         A.recordAnswer(ok);
         card.classList.add(v ? 'out-r' : 'out-l');
         if (ok) { right++; FX.good(); } else FX.bad();
-        setTimeout(() => showFeedback(ok ? 'good' : 'bad', ok ? pickPraise() : `Leider falsch – die Aussage ist ${t.t ? 'wahr' : 'falsch'}.`, t.e, 'Weiter', () => { i++; show(); }), 180);
+        setTimeout(() => showFeedback(ok ? 'good' : 'bad', ok ? pickPraise() : `Nicht ganz – die Aussage ist ${t.t ? 'wahr' : 'falsch'}.`, t.e, 'Weiter', () => { i++; show(); }), 180);
       };
       el.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => answer(b.dataset.v === '1'));
       swipe(card, (dir) => answer(dir > 0));
@@ -248,7 +249,7 @@
     let score = 0, combo = 0, right = 0, total = 0, left = TIME, idx = 0, timer = null, ended = false;
     const g = Store.game('blitz');
     el.innerHTML = `${A.topbar(title, { close: true })}
-      <div class="empty"><div class="big">⚡</div><b style="font-size:20px">60 Sekunden – so viele Treffer wie möglich!</b>
+      <div class="empty"><div class="big">60 s</div><b>So viele Treffer wie möglich</b>
       <p>Jede richtige Antwort bringt Punkte, Serien geben Bonus. Falsche Antworten kosten 3 Sekunden.</p>
       <p class="muted">Dein Rekord: <b>${g.best}</b></p><button class="btn primary" id="go">Los geht's</button></div>`;
     el.querySelector('#go').onclick = () => { FX.tap(); begin(); };
@@ -268,7 +269,7 @@
       clearInterval(timer);
       const rec = score > g.best;
       g.best = Math.max(g.best, score); g.played++; Store.save();
-      resultScreen(el, { title, right, total, big: score, sub: rec ? '🏆 Neuer Rekord!' : `Rekord: ${g.best}`, xp: Math.round(score / 5) });
+      resultScreen(el, { title, right, total, big: score, stampText: rec ? 'Neuer Rekord' : undefined, sub: rec ? `${right} von ${total} richtig` : `Rekord: ${g.best} Punkte`, xp: Math.round(score / 5) });
     };
     const next = () => {
       if (ended) return;
@@ -276,7 +277,7 @@
       const it = pool[idx++];
       const head = `${A.topbar(title, { close: true, right: `<span class="chip" id="left">${Math.ceil(left)} s</span>` })}
         <div class="timer"><i style="width:${left / TIME * 100}%"></i></div>
-        <div class="row" style="margin:12px 0"><span class="big-score">Punkte: ${score}</span><span class="combo" style="text-align:right">${combo >= 2 ? '🔥 ×' + Math.min(combo, 5) : ''}</span></div>`;
+        <div class="row" style="margin:12px 0"><span class="big-score">Punkte: ${score}</span><span class="combo" style="text-align:right">${combo >= 2 ? 'Serie ×' + Math.min(combo, 5) : ''}</span></div>`;
       if (it.type === 'mc') {
         const q = it.q;
         const opts = shuffle(q.o.map((t, k) => ({ t, ok: k === q.a })));
@@ -348,8 +349,8 @@
       if (moves <= pairs.length) g.perfect = true;
       g.best = g.best ? Math.min(g.best, moves) : moves;
       Store.save();
-      const stars = moves <= 8 ? '★★★' : moves <= 12 ? '★★☆' : '★☆☆';
-      resultScreen(el, { title, right: pairs.length, total: pairs.length, big: stars, sub: `${moves} Züge in ${secs} s`, xp: Math.max(10, 40 - moves * 2) });
+      const stars = moves;
+      resultScreen(el, { title, right: pairs.length, total: pairs.length, big: stars, stampText: moves <= 8 ? 'Ausgezeichnet' : moves <= 12 ? 'Gut gemacht' : 'Geschafft', sub: `Züge, ${secs} Sekunden`, xp: Math.max(10, 40 - moves * 2) });
     };
   });
 
@@ -374,7 +375,7 @@
       const [txt, bin] = items[i];
       el.innerHTML = `${A.topbar('Sortieren', { close: true })}
         <div class="q-head"><div class="bar"><i style="width:${i / items.length * 100}%"></i></div><span class="q-count">${i + 1}/${items.length}</span></div>
-        <p class="center muted" style="font-weight:800;margin:0">${title}</p>
+        <p class="center muted" style="font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin:0">${title}</p>
         <div class="card sort-item pop">${txt}</div>
         <div class="bins n${Math.min(bins.length, 3)}">${bins.map((b, k) => `<button class="bin" data-b="${k}">${b}</button>`).join('')}</div>`;
       let done = false;
@@ -407,7 +408,7 @@
       totalSteps += task.steps.length;
       const draw = () => {
         el.innerHTML = `${A.topbar('Reihenfolge', { close: true, right: `<span class="chip">${ti + 1}/${tasks.length}</span>` })}
-          <p style="font-weight:900;font-size:18px;margin:6px 0 12px">${task.t}</p>
+          <p style="font-family:var(--serif);font-weight:600;font-size:21px;margin:10px 0 12px">${task.t}</p>
           <p class="muted small" style="margin:-6px 0 12px">Tippe die Schritte in der richtigen Reihenfolge an.</p>
           <div class="order-done">${task.steps.slice(0, next).map((s, k) => `<div class="st"><span class="n">${k + 1}</span>${s}</div>`).join('')}${next < task.steps.length ? `<div class="slot-empty">Schritt ${next + 1} …</div>` : ''}</div>
           <div class="order-pool">${pool.filter((p) => p.k >= next).map((p) => `<button class="opt" data-k="${p.k}">${p.s}</button>`).join('')}</div>`;
@@ -417,7 +418,7 @@
             next++; FX.good();
             if (next >= task.steps.length) {
               draw();
-              showFeedback('good', 'Richtig geordnet!', '', 'Weiter', () => { ti++; showTask(); });
+              showFeedback('good', 'Richtig geordnet', '', 'Weiter', () => { ti++; showTask(); });
             } else draw();
           } else {
             mistakes++; FX.bad();

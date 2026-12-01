@@ -40,9 +40,11 @@
 
   /* ---------- Daten ---------- */
   const CH = global.CHAPTERS || [];
-  CH.forEach((c, i) => { c.nr = i + 1; });
+  // gedruckte Kapitelfarben (wie Buchrücken), keine Verläufe
+  const INKS = ['#2f5d50', '#33558a', '#b8432c', '#b5762a', '#4f7a3a', '#6a5a8c', '#2c6e7e', '#a8841f', '#94384c', '#7a5c3e', '#1f6f6b', '#86507c', '#4a7c59', '#a65b2e', '#45434a'];
+  CH.forEach((c, i) => { c.nr = i + 1; c.ink = INKS[i % INKS.length]; });
   const chapterById = (id) => CH.find((c) => c.id === id);
-  const gradOf = (c) => `linear-gradient(135deg, ${c.color[0]}, ${c.color[1]})`;
+  const gradOf = (c) => c.ink;
 
   function chapterProgress(c) {
     const st = Store.data.chapters[c.id] || { read: [], quizBest: 0 };
@@ -83,9 +85,9 @@
       const f = h(`<div class="xp-float" style="left:${r.left + r.width / 2 - 20}px;top:${r.top - 10}px">+${n} XP</div>`);
       document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
     }
-    if (!goalBefore && d.todayXp >= d.dailyGoal) { setTimeout(() => { toast('🎯 Tagesziel erreicht!', 'badge-toast'); confetti(80); }, 400); }
+    if (!goalBefore && d.todayXp >= d.dailyGoal) { setTimeout(() => { toast('Tagesziel erreicht', 'badge-toast'); FX.win(); }, 400); }
     const after = levelOf(d.xp).lvl;
-    if (after > before) setTimeout(() => { toast(`⬆️ Level ${after}: ${levelOf(d.xp).title}`, 'badge-toast'); FX.win(); }, 700);
+    if (after > before) setTimeout(() => { toast(`Stufe ${after}: ${levelOf(d.xp).title}`, 'badge-toast'); FX.win(); }, 700);
     checkBadges();
   }
 
@@ -97,20 +99,20 @@
   /* ---------- Abzeichen ---------- */
   const BADGES = [
     { id: 'first', t: 'Erste Lektion', g: '1', test: (d) => Object.values(d.chapters).some((c) => c.read && c.read.length) },
-    { id: 'chapter', t: 'Kapitel komplett', g: '✓', test: (d) => CH.some((c) => d.chapters[c.id] && d.chapters[c.id].read.length >= c.sections.length) },
+    { id: 'chapter', t: 'Kapitel komplett', g: 'K', test: (d) => CH.some((c) => d.chapters[c.id] && d.chapters[c.id].read.length >= c.sections.length) },
     { id: 'allread', t: 'Alle Lektionen', g: '15', test: (d) => CH.every((c) => d.chapters[c.id] && d.chapters[c.id].read.length >= c.sections.length) },
     { id: 'quiz100', t: 'Perfektes Quiz', g: '100', test: (d) => Object.values(d.chapters).some((c) => c.quizBest >= 100) },
-    { id: 'nomen10', t: 'Namensgeber', g: 'IUPAC', test: (d) => d.nomen.correct >= 10 },
+    { id: 'nomen10', t: 'Namensgeber', g: 'Nom', test: (d) => d.nomen.correct >= 10 },
     { id: 'nomen50', t: 'IUPAC-Profi', g: '50', test: (d) => d.nomen.correct >= 50 },
-    { id: 'nstreak', t: '10er-Serie', g: '🔥', test: (d) => d.nomen.bestStreak >= 10 },
-    { id: 'builder', t: 'Baumeister', g: '⌬', test: (d) => d.nomen.built >= 10 },
+    { id: 'nstreak', t: '10er-Serie', g: '10×', test: (d) => d.nomen.bestStreak >= 10 },
+    { id: 'builder', t: 'Baumeister', g: 'C–C', test: (d) => d.nomen.built >= 10 },
     { id: 'streak3', t: '3 Tage am Stück', g: '3', test: (d) => d.streak >= 3 },
     { id: 'streak7', t: '7 Tage am Stück', g: '7', test: (d) => d.streak >= 7 },
     { id: 'answers', t: '200 Antworten', g: '200', test: (d) => d.stats.answered >= 200 },
-    { id: 'cards', t: 'Karteikönig', g: '♛', test: (d) => Object.values(d.cards).filter((c) => c.box >= 3).length >= 50 },
-    { id: 'blitz', t: 'Blitzmerker', g: '⚡', test: (d) => (d.games.blitz && d.games.blitz.best >= 150) },
-    { id: 'memory', t: 'Gedächtnis', g: '◫', test: (d) => (d.games.memory && d.games.memory.perfect) },
-    { id: 'sheet', t: 'Arbeitsblatt', g: '📄', test: (d) => (d.games.sheet && d.games.sheet.best >= 12) }
+    { id: 'cards', t: 'Karteikönig', g: '50', test: (d) => Object.values(d.cards).filter((c) => c.box >= 3).length >= 50 },
+    { id: 'blitz', t: 'Blitzmerker', g: '60s', test: (d) => (d.games.blitz && d.games.blitz.best >= 150) },
+    { id: 'memory', t: 'Gedächtnis', g: 'M', test: (d) => (d.games.memory && d.games.memory.perfect) },
+    { id: 'sheet', t: 'Arbeitsblatt', g: 'AB', test: (d) => (d.games.sheet && d.games.sheet.best >= 12) }
   ];
   function checkBadges() {
     const d = Store.data;
@@ -118,7 +120,7 @@
       if (!d.badges[b.id] && b.test(d)) {
         d.badges[b.id] = todayKey();
         Store.save();
-        setTimeout(() => { toast(`🏅 Abzeichen: ${b.t}`, 'badge-toast'); FX.win(); }, 900);
+        setTimeout(() => { toast(`Abzeichen: ${b.t}`, 'badge-toast'); FX.win(); }, 900);
       }
     });
   }
@@ -205,7 +207,7 @@
       if (typeof r === 'function') cleanup = r;
     } catch (e) {
       console.error(e);
-      scr.innerHTML = `<div class="empty"><div class="big">⚗️</div>Hoppla – hier ist etwas schiefgelaufen.<br><small>${esc(e.message)}</small><div class="mt"><button class="btn primary" data-go="home">Zur Startseite</button></div></div>`;
+      scr.innerHTML = `<div class="empty"><div class="big">?</div>Hier ist etwas schiefgelaufen.<br><small>${esc(e.message)}</small><div class="mt"><button class="btn primary" data-go="home">Zur Startseite</button></div></div>`;
     }
   }
   global.addEventListener('hashchange', render);
@@ -263,8 +265,8 @@
   function pickChapters(title, cb, filter) {
     const list = CH.filter(filter || (() => true));
     const html = `<h3>${title}</h3><div class="pick-list">
-      <button class="act" data-pick="__all"><span class="ic">${icon('hex')}</span><span><b>Alle Kapitel</b><small>Gemischte Fragen aus der ganzen Organik</small></span></button>
-      ${list.map((c) => `<button class="act" data-pick="${c.id}"><span class="ic" style="background:${gradOf(c)};color:#fff;font-size:${c.glyph.length > 3 ? 11 : 14}px;font-weight:900">${c.glyph}</span><span><b>${c.short}</b><small>Kapitel ${c.nr}</small></span></button>`).join('')}
+      <button class="act" data-pick="__all"><span class="ic">${icon('hex')}</span><span><b>Alle Kapitel</b><small>Gemischt aus der ganzen Organik</small></span></button>
+      ${list.map((c) => `<button class="act" data-pick="${c.id}"><span class="ic colored" style="background:${c.ink}">${String(c.nr).padStart(2, '0')}</span><span><b>${c.short}</b><small>Kapitel ${c.nr}</small></span></button>`).join('')}
     </div>`;
     openSheet(html, (sh) => {
       sh.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
@@ -286,7 +288,7 @@
     if (sysOverride !== null) sysDark = sysOverride;
     const dark = t === 'dark' || (t === 'auto' && sysDark);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    const col = dark ? '#0b0d1d' : '#f4f5fb';
+    const col = dark ? '#171612' : '#f3efe6';
     const meta = document.querySelector('meta[name=theme-color]');
     if (meta) meta.setAttribute('content', col);
     try { if (global.AndroidBridge && global.AndroidBridge.setTheme) global.AndroidBridge.setTheme(dark, col); } catch (e) { /* */ }
@@ -298,18 +300,27 @@
 
   /* ---------- Hilfs-Widgets ---------- */
   function ring(pct, label, size) {
-    size = size || 64;
-    const r = 26, C = 2 * Math.PI * r;
-    return `<svg class="ring" viewBox="0 0 64 64" style="width:${size}px;height:${size}px"><defs><linearGradient id="ringGrad" x1="0" x2="1"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    size = size || 58;
+    const r = 27, C = 2 * Math.PI * r;
+    return `<svg class="ring" viewBox="0 0 64 64" style="width:${size}px;height:${size}px">
       <circle class="bg" cx="32" cy="32" r="${r}"/><circle class="fg" cx="32" cy="32" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, pct))}" transform="rotate(-90 32 32)"/>
-      <text x="32" y="37">${label}</text></svg>`;
+      <text x="32" y="36.5">${label}</text></svg>`;
   }
-  function greeting() {
-    const hr = new Date().getHours();
-    return hr < 11 ? 'Guten Morgen' : hr < 18 ? 'Hallo' : 'Guten Abend';
+  function dateLine() {
+    const d = new Date();
+    const wd = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][d.getDay()];
+    const mo = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][d.getMonth()];
+    return `${wd}, ${d.getDate()}. ${mo}`;
   }
   function nextChapter() {
     return CH.find((c) => { const s = Store.data.chapters[c.id]; return !s || s.read.length < c.sections.length || s.quizBest < 80; }) || CH[0];
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  function row(o) {
+    return `<button class="index-row" ${o.go ? `data-go="${o.go}"` : ''} ${o.id ? `id="${o.id}"` : ''} ${o.attr || ''}>
+      ${o.num ? `<span class="num">${o.num}</span>` : `<span class="ic">${icon(o.icon)}</span>`}
+      <span class="t"><b>${o.t}</b>${o.s ? `<small>${o.s}</small>` : ''}</span>
+      ${o.count ? `<span class="count">${o.count}</span>` : ''}<span class="go">${icon('next')}</span></button>`;
   }
 
   /* ---------- Startseite ---------- */
@@ -328,42 +339,44 @@
     const readN = ns ? ns.read.length : 0;
     const due = dueCards().length;
     const mist = Object.keys(d.mistakes).length;
+    const st = liveStreak();
     el.innerHTML = `
-      <div class="hello"><div><p>${greeting()} 👋</p><h1>Organik meistern</h1></div>
-        <div class="chips"><span class="chip flame">${icon('flame')}${liveStreak()}</span></div></div>
-      <div class="hero" style="background:${gradOf(nc)}">
-        <div class="glyph-bg">${nc.glyph}</div>
-        <small style="font-weight:900;letter-spacing:1.2px;opacity:.85;position:relative;z-index:1">KAPITEL ${nc.nr} · ${readN}/${nc.sections.length} GELESEN</small>
+      <div class="hello"><div><p>${dateLine()}</p><h1>Organische<br>Chemie</h1></div>
+        <span class="chip ${st ? 'flame' : ''}">${st} ${st === 1 ? 'Tag' : 'Tage'} in Folge</span></div>
+      <div class="hero">
+        <div class="band" style="background:${nc.ink}"></div>
+        <div class="nr">${pad2(nc.nr)}</div>
+        <div class="kicker">${readN ? 'Weiter mit' : 'Als Nächstes'} · Kapitel ${nc.nr} · ${readN}/${nc.sections.length} gelesen</div>
         <h3>${nc.title}</h3>
         <p>${nc.intro}</p>
-        <div class="row"><button class="btn white" data-go="chapter/${nc.id}">${readN ? 'Weiterlernen' : 'Starten'} ${icon('next')}</button></div>
+        <button class="btn primary" data-go="chapter/${nc.id}">${readN ? 'Weiterlernen' : 'Kapitel öffnen'} ${icon('next')}</button>
       </div>
       <div class="card goal mt">
         ${ring(liveTodayXp() / d.dailyGoal, Math.min(100, Math.round(liveTodayXp() / d.dailyGoal * 100)) + '%')}
-        <div class="txt"><b>Tagesziel</b><p>${liveTodayXp()} / ${d.dailyGoal} XP heute · Level ${lv.lvl} ${lv.title}</p><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div>
+        <div class="txt"><b>Tagesziel</b><p>${liveTodayXp()} von ${d.dailyGoal} XP · Stufe ${lv.lvl}, ${lv.title}</p></div>
       </div>
-      <div class="section-title">Schnellstart</div>
+      <div class="section-title">Schnellzugriff</div>
       <div class="grid2">
-        <button class="tile" data-go="nomen"><span class="ic" style="background:linear-gradient(135deg,#f472b6,#a855f7)">${icon('hex')}</span><span><b>Nomenklatur-Trainer</b><small>Alkane benennen</small></span></button>
-        <button class="tile" data-go="cards/due">${due ? `<span class="badge-n">${due}</span>` : ''}<span class="ic" style="background:linear-gradient(135deg,#22d3ee,#2563eb)">${icon('cards')}</span><span><b>Karteikarten</b><small>${due ? due + ' fällig' : 'Wiederholen'}</small></span></button>
-        <button class="tile" data-go="blitz/all"><span class="ic" style="background:linear-gradient(135deg,#fb923c,#ef4444)">${icon('bolt')}</span><span><b>Blitzrunde</b><small>60 Sekunden Quiz</small></span></button>
-        <button class="tile" data-go="mistakes">${mist ? `<span class="badge-n">${mist}</span>` : ''}<span class="ic" style="background:linear-gradient(135deg,#fbbf24,#f97316)">${icon('warn')}</span><span><b>Fehlerheft</b><small>${mist ? 'Fehler üben' : 'Alles sauber!'}</small></span></button>
+        <button class="tile" data-go="nomen"><span class="ic">${icon('hex')}</span><span><b>Nomenklatur</b><small>Alkane benennen</small></span></button>
+        <button class="tile" data-go="cards/due">${due ? `<span class="badge-n">${due}</span>` : ''}<span class="ic">${icon('cards')}</span><span><b>Karteikarten</b><small>${due ? due + ' fällig' : 'Wiederholen'}</small></span></button>
+        <button class="tile" data-go="blitz/all"><span class="ic">${icon('bolt')}</span><span><b>Blitzrunde</b><small>60 Sekunden</small></span></button>
+        <button class="tile" data-go="mistakes">${mist ? `<span class="badge-n">${mist}</span>` : ''}<span class="ic">${icon('warn')}</span><span><b>Fehlerheft</b><small>${mist ? 'Fehler nacharbeiten' : 'Keine offenen Fehler'}</small></span></button>
       </div>
-      <div class="section-title">Dein Arbeitsblatt</div>
-      <button class="card tap-card act" data-go="sheet" style="width:100%"><span class="ic" style="background:linear-gradient(135deg,#f472b6,#facc15);color:#fff">${icon('doc')}</span><span><b>Isomerie & Nomenklatur von Alkanen</b><small>Die 18 Aufgaben aus deinem PDF – benennen und zeichnen</small></span><span class="go">${icon('next')}</span></button>
-      <div class="section-title">Kapitel</div>
-      <div id="chaplist"></div>`;
+      <div class="section-title">Arbeitsblatt</div>
+      <div class="index">${row({ go: 'sheet', icon: 'doc', t: 'Isomerie und Nomenklatur von Alkanen', s: '18 Aufgaben aus deinem PDF' })}</div>
+      <div class="section-title">Inhalt</div>
+      <div id="chaplist" class="index"></div>`;
     el.querySelector('#chaplist').appendChild(chapterList(CH.slice(0, 4)));
-    el.querySelector('#chaplist').appendChild(h('<button class="btn block mt" data-go="learn">Alle 15 Kapitel ansehen</button>'));
+    el.querySelector('#chaplist').appendChild(h('<button class="btn block mt" data-go="learn">Alle 15 Kapitel</button>'));
   });
 
   function chapterList(list) {
     const wrap = document.createElement('div');
     list.forEach((c) => {
       const p = chapterProgress(c);
-      wrap.appendChild(h(`<button class="card tap-card chap" data-go="chapter/${c.id}" style="width:100%;text-align:left">
-        <span class="glyph ${c.glyph.length > 3 ? 'small' : ''}" style="background:${gradOf(c)}">${c.glyph}</span>
-        <span class="meta"><small>Kapitel ${c.nr}</small><b>${c.title}</b><div class="bar"><i style="width:${p}%"></i></div></span>
+      wrap.appendChild(h(`<button class="chap" data-go="chapter/${c.id}">
+        <span class="glyph">${pad2(c.nr)}</span>
+        <span class="meta"><small><i style="background:${c.ink}"></i>${c.short}</small><b>${c.title}</b><div class="bar"><i style="width:${p}%;background:${c.ink}"></i></div></span>
         <span class="pct">${p >= 100 ? `<span class="done-mark">${icon('check')}</span>` : p + '%'}</span></button>`));
     });
     return wrap;
@@ -372,38 +385,41 @@
   /* ---------- Lernen ---------- */
   route('learn', (el) => {
     const total = Math.round(CH.reduce((a, c) => a + chapterProgress(c), 0) / CH.length);
-    el.innerHTML = `<div class="hello"><div><p>15 Kapitel · ganze Organik</p><h1>Lernpfad</h1></div>${ring(total / 100, total + '%', 58)}</div><div id="cl"></div>`;
+    el.innerHTML = `<div class="hello"><div><p>15 Kapitel · Gesamtfortschritt ${total} %</p><h1>Inhalt</h1></div>${ring(total / 100, total + '%', 54)}</div><div id="cl" class="index"></div>`;
     el.querySelector('#cl').appendChild(chapterList(CH));
   });
 
   /* ---------- Kapitelseite ---------- */
+  function chapHead(c, extra) {
+    return `<div class="chap-head"><div class="big-glyph">${pad2(c.nr)}</div><div class="kicker"><i style="background:${c.ink}"></i>Kapitel ${c.nr}${extra ? ' · ' + extra : ''}</div><h1>${c.title}</h1><p>${c.intro}</p></div>`;
+  }
+  const act = (go, ic, t, s, right) => `<button class="act" data-go="${go}"><span class="ic">${icon(ic)}</span><span><b>${t}</b><small>${s}</small></span>${right || `<span class="go">${icon('next')}</span>`}</button>`;
+
   route('chapter', (el, [id]) => {
     const c = chapterById(id);
     if (!c) return go('learn', true);
     const st = Store.chapter(c.id);
     const readN = st.read.length;
     const known = c.cards.filter((x, i) => cardState(c.id + ':' + i).box >= 3).length;
-    el.innerHTML = `${topbar('Kapitel ' + c.nr)}
-      <div class="chap-head" style="background:${gradOf(c)}"><div class="big-glyph">${c.glyph}</div><div class="kicker">${c.sections.length} Lektionen · ${c.quiz.length} Quizfragen</div><h1>${c.title}</h1><p>${c.intro}</p></div>
-      <div class="section-title">1 · Verstehen</div>
+    el.innerHTML = `${topbar(c.short)}
+      ${chapHead(c, `${c.sections.length} Abschnitte`)}
+      <div class="section-title">I · Verstehen</div>
       <div class="act-list">
-        <button class="act" data-go="lesson/${c.id}/${Math.min(readN, c.sections.length - 1)}"><span class="ic">${icon('book')}</span><span><b>Lektion ${readN ? (readN >= c.sections.length ? 'wiederholen' : 'fortsetzen') : 'starten'}</b><small>${readN}/${c.sections.length} Abschnitte gelesen</small></span>${readN >= c.sections.length ? `<span class="score">${icon('check')}</span>` : `<span class="go">${icon('next')}</span>`}</button>
-        <button class="act" data-go="summary/${c.id}"><span class="ic">${icon('lightbulb')}</span><span><b>Das Wichtigste</b><small>Zusammenfassung auf einen Blick</small></span><span class="go">${icon('next')}</span></button>
+        ${act(`lesson/${c.id}/${Math.min(readN, c.sections.length - 1)}`, 'book', 'Lektion ' + (readN ? (readN >= c.sections.length ? 'wiederholen' : 'fortsetzen') : 'lesen'), `${readN} von ${c.sections.length} Abschnitten gelesen`, readN >= c.sections.length ? `<span class="score">${icon('check')}</span>` : '')}
+        ${act(`summary/${c.id}`, 'lightbulb', 'Das Wichtigste', 'Zusammenfassung und Begriffe')}
       </div>
-      <div class="section-title">2 · Überprüfen</div>
+      <div class="section-title">II · Überprüfen</div>
       <div class="act-list">
-        <button class="act" data-go="quiz/${c.id}"><span class="ic">${icon('quiz')}</span><span><b>Kapitel-Quiz</b><small>${c.quiz.length} Fragen mit Erklärungen</small></span>${st.quizBest ? `<span class="score">${st.quizBest}%</span>` : `<span class="go">${icon('next')}</span>`}</button>
-        <button class="act" data-go="cards/${c.id}"><span class="ic">${icon('cards')}</span><span><b>Karteikarten</b><small>${known}/${c.cards.length} sicher gelernt</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" data-go="tf/${c.id}"><span class="ic">${icon('tf')}</span><span><b>Wahr oder falsch?</b><small>${c.tf.length} Aussagen</small></span><span class="go">${icon('next')}</span></button>
+        ${act(`quiz/${c.id}`, 'quiz', 'Kapitel-Quiz', `${c.quiz.length} Fragen mit Erklärungen`, st.quizBest ? `<span class="score">${st.quizBest} %</span>` : '')}
+        ${act(`cards/${c.id}`, 'cards', 'Karteikarten', `${known} von ${c.cards.length} sicher gelernt`)}
+        ${act(`tf/${c.id}`, 'tf', 'Wahr oder falsch', `${c.tf.length} Aussagen`)}
       </div>
-      <div class="section-title">3 · Spielen</div>
+      <div class="section-title">III · Anwenden</div>
       <div class="act-list">
-        <button class="act" data-go="memory/${c.id}"><span class="ic">${icon('grid')}</span><span><b>Memory</b><small>Finde die passenden Paare</small></span><span class="go">${icon('next')}</span></button>
-        ${c.sort ? `<button class="act" data-go="sort/${c.id}"><span class="ic">${icon('sort')}</span><span><b>Sortieren</b><small>${c.sort.title}</small></span><span class="go">${icon('next')}</span></button>` : ''}
-        ${c.order ? `<button class="act" data-go="order/${c.id}"><span class="ic">${icon('list')}</span><span><b>Reihenfolge</b><small>${c.order[0].t}</small></span><span class="go">${icon('next')}</span></button>` : ''}
-        ${c.id === 'nomenklatur' ? `<button class="act" data-go="nomen"><span class="ic">${icon('hex')}</span><span><b>Nomenklatur-Trainer</b><small>Unendlich viele Alkane benennen</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" data-go="build"><span class="ic">${icon('build')}</span><span><b>Molekül-Baukasten</b><small>Vom Namen zur Struktur</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" data-go="sheet"><span class="ic">${icon('doc')}</span><span><b>Dein Arbeitsblatt</b><small>18 Aufgaben aus dem PDF</small></span><span class="go">${icon('next')}</span></button>` : ''}
+        ${act(`memory/${c.id}`, 'grid', 'Memory', 'Begriffe und Formeln zuordnen')}
+        ${c.sort ? act(`sort/${c.id}`, 'sort', 'Sortieren', c.sort.title) : ''}
+        ${c.order ? act(`order/${c.id}`, 'list', 'Reihenfolge', c.order[0].t) : ''}
+        ${c.id === 'nomenklatur' ? act('nomen', 'hex', 'Nomenklatur-Trainer', 'Beliebig viele Alkane benennen') + act('build', 'build', 'Molekül-Baukasten', 'Vom Namen zur Struktur') + act('sheet', 'doc', 'Dein Arbeitsblatt', '18 Aufgaben aus dem PDF') : ''}
       </div>`;
   });
 
@@ -411,11 +427,11 @@
     const c = chapterById(id);
     if (!c) return go('learn', true);
     el.innerHTML = `${topbar('Das Wichtigste')}
-      <div class="chap-head" style="background:${gradOf(c)}"><div class="big-glyph">${c.glyph}</div><div class="kicker">Kapitel ${c.nr}</div><h1>${c.title}</h1></div>
-      <div class="card"><ul class="summary-list">${c.summary.map((s) => `<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul></div>
+      ${chapHead(c, 'Zusammenfassung')}
+      <ul class="summary-list">${c.summary.map((s) => `<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul>
       <div class="section-title">Begriffe</div>
-      <div class="card"><ul class="summary-list">${c.cards.map((k) => `<li><span><b>${k.f}:</b> ${k.b}</span></li>`).join('')}</ul></div>
-      <button class="btn primary block mt" data-go="quiz/${c.id}">Jetzt das Quiz machen</button>`;
+      <table class="tbl">${c.cards.map((k) => `<tr><td style="width:40%"><b>${k.f}</b></td><td>${k.b}</td></tr>`).join('')}</table>
+      <button class="btn primary block mt" data-go="quiz/${c.id}">Zum Kapitel-Quiz</button>`;
   });
 
   /* ---------- Lektion ---------- */
@@ -434,21 +450,21 @@
       const prog = c.sections.map((s, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
       if (done) {
         el.innerHTML = `${topbar(c.short, { close: true })}<div class="lesson-progress">${prog}</div>
-          <div class="result"><div class="medal">${icon('check').replace('<svg', '<svg style="width:54px;height:54px"')}</div><h2>Lektion geschafft!</h2><p>Das solltest du jetzt wissen:</p></div>
-          <div class="card"><ul class="summary-list">${c.summary.map((s) => `<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul></div>
-          <div class="section-title">Jetzt den Stoff überprüfen</div>
+          <div class="result"><div class="stamp good">Gelesen</div><h2>${c.title}</h2><p>Das solltest du jetzt wissen:</p></div>
+          <ul class="summary-list">${c.summary.map((s) => `<li>${icon('check')}<span>${s}</span></li>`).join('')}</ul>
+          <div class="section-title">Jetzt überprüfen</div>
           <div class="act-list">
-            <button class="act" data-go="quiz/${c.id}"><span class="ic">${icon('quiz')}</span><span><b>Kapitel-Quiz</b><small>${c.quiz.length} Fragen</small></span><span class="go">${icon('next')}</span></button>
-            <button class="act" data-go="memory/${c.id}"><span class="ic">${icon('grid')}</span><span><b>Memory</b><small>Begriffe zuordnen</small></span><span class="go">${icon('next')}</span></button>
-            <button class="act" data-go="cards/${c.id}"><span class="ic">${icon('cards')}</span><span><b>Karteikarten</b><small>Langfristig merken</small></span><span class="go">${icon('next')}</span></button>
+            ${act(`quiz/${c.id}`, 'quiz', 'Kapitel-Quiz', `${c.quiz.length} Fragen`)}
+            ${act(`memory/${c.id}`, 'grid', 'Memory', 'Begriffe zuordnen')}
+            ${act(`cards/${c.id}`, 'cards', 'Karteikarten', 'Langfristig merken')}
           </div>`;
-        confetti(60); FX.win();
+        FX.win();
         return;
       }
       const s = c.sections[i];
-      el.innerHTML = `${topbar(c.short, { close: true, right: `<span class="chip">${i + 1}/${c.sections.length}</span>` })}
+      el.innerHTML = `${topbar(c.short, { close: true, right: `<span class="chip">${i + 1} / ${c.sections.length}</span>` })}
         <div class="lesson-progress">${prog}</div>
-        <article class="lesson"><h2>${s.t}</h2>${s.h}</article>
+        <article class="lesson"><div class="kicker" style="font-size:11px;color:var(--ink3)">${c.nr}.${i + 1}</div><h2>${s.t}</h2>${s.h}</article>
         <div style="height:80px"></div>
         <div class="lesson-nav"><div class="inner">
           <button class="btn" id="prev" ${i === 0 ? 'disabled' : ''} aria-label="Zurück">${icon('back')}</button>
@@ -479,45 +495,48 @@
     const due = dueCards().length;
     const mist = Object.keys(Store.data.mistakes).length;
     const n = Store.data.nomen;
-    el.innerHTML = `<div class="hello"><div><p>Trainieren & festigen</p><h1>Üben</h1></div></div>
-      <div class="hero" style="background:linear-gradient(135deg,#f472b6,#8b5cf6)"><div class="glyph-bg">IUPAC</div>
-        <h3>Nomenklatur-Trainer</h3><p>Zufällige Alkane benennen – mit Lösungsweg wie im Arbeitsblatt (Hauptkette gelb, Reste markiert).</p>
-        <div class="row"><button class="btn white" data-go="nomen">Trainieren</button><button class="btn white" data-go="build">Baukasten</button></div>
-        <p style="margin:12px 0 0;font-size:14px">${n.correct} richtig · beste Serie ${n.bestStreak}</p></div>
-      <div class="section-title">Wiederholen</div>
-      <div class="act-list">
-        <button class="act" data-go="cards/due"><span class="ic">${icon('cards')}</span><span><b>Fällige Karteikarten</b><small>${due} Karten nach dem Leitner-System</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" data-go="mistakes"><span class="ic">${icon('warn')}</span><span><b>Fehlerheft</b><small>${mist} Fragen, die du noch übst</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" data-go="sheet"><span class="ic">${icon('doc')}</span><span><b>Arbeitsblatt-Modus</b><small>Die Aufgaben aus deinem PDF</small></span><span class="go">${icon('next')}</span></button>
+    el.innerHTML = `<div class="hello"><div><p>Trainieren und festigen</p><h1>Üben</h1></div></div>
+      <div class="hero">
+        <div class="band" style="background:var(--hl-pink)"></div>
+        <div class="kicker">Nomenklatur · ${n.correct} richtig · beste Serie ${n.bestStreak}</div>
+        <h3>Alkane benennen und bauen</h3>
+        <p>Zufällige Moleküle in drei Stufen. Die Lösung zeigt Hauptkette und Seitenketten wie auf deinem Arbeitsblatt.</p>
+        <div class="row"><button class="btn primary" data-go="nomen">Benennen</button><button class="btn" data-go="build">Bauen</button></div>
       </div>
-      <div class="section-title">Prüfungsvorbereitung</div>
-      <div class="act-list">
-        <button class="act" data-go="exam"><span class="ic">${icon('trophy')}</span><span><b>Probeklausur</b><small>20 gemischte Fragen aus allen Kapiteln</small></span><span class="go">${icon('next')}</span></button>
-        <button class="act" id="pickquiz"><span class="ic">${icon('quiz')}</span><span><b>Themen-Quiz</b><small>Kapitel auswählen</small></span><span class="go">${icon('next')}</span></button>
+      <div class="section-title">Wiederholen</div>
+      <div class="index">
+        ${row({ go: 'cards/due', icon: 'cards', t: 'Fällige Karteikarten', s: 'Nach dem Leitner-System', count: due || '' })}
+        ${row({ go: 'mistakes', icon: 'warn', t: 'Fehlerheft', s: mist ? `${mist} offene Fragen` : 'Keine offenen Fragen', count: mist || '' })}
+        ${row({ go: 'sheet', icon: 'doc', t: 'Arbeitsblatt', s: 'Die Aufgaben aus deinem PDF' })}
+      </div>
+      <div class="section-title">Prüfung</div>
+      <div class="index">
+        ${row({ go: 'exam', icon: 'trophy', t: 'Probeklausur', s: '20 Fragen aus allen Kapiteln' })}
+        ${row({ id: 'pickquiz', icon: 'quiz', t: 'Themen-Quiz', s: 'Ein Kapitel auswählen' })}
       </div>`;
-    el.querySelector('#pickquiz').onclick = () => pickChapters('Quiz zu welchem Thema?', (ids) => go('quiz/' + (ids ? ids[0] : 'all')));
+    el.querySelector('#pickquiz').onclick = () => pickChapters('Quiz zu welchem Kapitel?', (ids) => go('quiz/' + (ids ? ids[0] : 'all')));
   });
 
   /* ---------- Spiele ---------- */
   route('games', (el) => {
     const g = (id) => Store.game(id);
-    el.innerHTML = `<div class="hello"><div><p>Spielerisch wiederholen</p><h1>Lernspiele</h1></div></div>
-      <div class="grid2">
-        <button class="tile" data-game="blitz"><span class="ic" style="background:linear-gradient(135deg,#fb923c,#ef4444)">${icon('bolt')}</span><span><b>Blitzrunde</b><small>Rekord ${g('blitz').best}</small></span></button>
-        <button class="tile" data-game="memory"><span class="ic" style="background:linear-gradient(135deg,#22d3ee,#6366f1)">${icon('grid')}</span><span><b>Formel-Memory</b><small>${g('memory').played}× gespielt</small></span></button>
-        <button class="tile" data-game="sort"><span class="ic" style="background:linear-gradient(135deg,#34d399,#059669)">${icon('sort')}</span><span><b>Sortieren</b><small>Begriffe zuordnen</small></span></button>
-        <button class="tile" data-game="order"><span class="ic" style="background:linear-gradient(135deg,#c084fc,#7c3aed)">${icon('list')}</span><span><b>Reihenfolge</b><small>Mechanismen ordnen</small></span></button>
-        <button class="tile" data-game="tf"><span class="ic" style="background:linear-gradient(135deg,#fbbf24,#f97316)">${icon('tf')}</span><span><b>Wahr oder falsch</b><small>Schnell entscheiden</small></span></button>
-        <button class="tile" data-go="nomen"><span class="ic" style="background:linear-gradient(135deg,#f472b6,#a855f7)">${icon('hex')}</span><span><b>Namens-Jagd</b><small>Alkane benennen</small></span></button>
-        <button class="tile" data-go="build"><span class="ic" style="background:linear-gradient(135deg,#2dd4bf,#0d9488)">${icon('build')}</span><span><b>Molekül-Baukasten</b><small>Struktur zum Namen</small></span></button>
-        <button class="tile" data-go="exam"><span class="ic" style="background:linear-gradient(135deg,#818cf8,#ec4899)">${icon('trophy')}</span><span><b>Probeklausur</b><small>20 Fragen</small></span></button>
+    el.innerHTML = `<div class="hello"><div><p>Wissen spielerisch prüfen</p><h1>Spiele</h1></div></div>
+      <div class="index">
+        ${row({ num: '01', attr: 'data-game="blitz"', t: 'Blitzrunde', s: `60 Sekunden, so viele Treffer wie möglich · Rekord ${g('blitz').best}` })}
+        ${row({ num: '02', attr: 'data-game="memory"', t: 'Formel-Memory', s: 'Begriff und Formel finden' })}
+        ${row({ num: '03', attr: 'data-game="sort"', t: 'Sortieren', s: 'Stoffe und Begriffe einordnen' })}
+        ${row({ num: '04', attr: 'data-game="order"', t: 'Reihenfolge', s: 'Mechanismen Schritt für Schritt' })}
+        ${row({ num: '05', attr: 'data-game="tf"', t: 'Wahr oder falsch', s: 'Aussagen schnell beurteilen' })}
+        ${row({ num: '06', go: 'nomen', t: 'Namensjagd', s: 'Alkane nach IUPAC benennen' })}
+        ${row({ num: '07', go: 'build', t: 'Molekül-Baukasten', s: 'Zum Namen die Struktur bauen' })}
+        ${row({ num: '08', go: 'exam', t: 'Probeklausur', s: '20 gemischte Fragen' })}
       </div>`;
     el.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => {
       FX.tap();
       const gm = b.dataset.game;
       const filter = gm === 'sort' ? (c) => c.sort : gm === 'order' ? (c) => c.order : null;
-      const titles = { blitz: 'Blitzrunde – welches Thema?', memory: 'Memory – welches Thema?', sort: 'Sortieren – welches Thema?', order: 'Reihenfolge – welches Thema?', tf: 'Wahr oder falsch – welches Thema?' };
-      pickChapters(titles[gm], (ids) => go(gm + '/' + (ids ? ids[0] : 'all')), filter);
+      const titles = { blitz: 'Blitzrunde', memory: 'Memory', sort: 'Sortieren', order: 'Reihenfolge', tf: 'Wahr oder falsch' };
+      pickChapters(titles[gm] + ': welches Kapitel?', (ids) => go(gm + '/' + (ids ? ids[0] : 'all')), filter);
     }));
   });
 
@@ -535,11 +554,11 @@
     }
     const s = d.settings;
     el.innerHTML = `<div class="hello"><div><p>Dein Fortschritt</p><h1>Profil</h1></div></div>
-      <div class="card level-card"><div class="avatar">${lv.lvl}</div><div style="flex:1"><b style="font-size:19px">${lv.title}</b><div class="muted small">${d.xp} XP · noch ${lv.toNext} XP bis Level ${lv.lvl + 1}</div><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div></div>
+      <div class="card level-card"><div class="avatar">${lv.lvl}</div><div style="flex:1"><b style="font-family:var(--serif);font-size:21px">${lv.title}</b><div class="muted small">${d.xp} XP · noch ${lv.toNext} XP bis Stufe ${lv.lvl + 1}</div><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div></div>
       <div class="stats3"><div class="stat"><b>${liveStreak()}</b><small>Tage Serie</small></div><div class="stat"><b>${acc}%</b><small>Trefferquote</small></div><div class="stat"><b>${d.stats.answered}</b><small>Antworten</small></div></div>
-      <div class="card"><b>Diese Woche</b><div class="week">${days.map((x) => `<div class="d"><i><u style="height:${Math.round(x.v / max * 100)}%"></u></i>${x.l}</div>`).join('')}</div></div>
+      <div class="card"><b style="font-family:var(--serif);font-size:18px">Diese Woche</b><div class="week">${days.map((x, k) => `<div class="d ${k === 6 ? 'today' : ''}"><i><u style="height:${Math.round(x.v / max * 100)}%"></u></i>${x.l}</div>`).join('')}</div></div>
       <div class="section-title">Abzeichen · ${Object.keys(d.badges).length}/${BADGES.length}</div>
-      <div class="badges">${BADGES.map((b) => `<div class="badge ${d.badges[b.id] ? '' : 'locked'}"><div class="em" style="font-size:${b.g.length > 3 ? 11 : b.g.length > 2 ? 14 : 18}px">${b.g}</div><b>${b.t}</b></div>`).join('')}</div>
+      <div class="badges">${BADGES.map((b) => `<div class="badge ${d.badges[b.id] ? '' : 'locked'}"><div class="em" style="font-size:${b.g.length > 2 ? 13 : 17}px">${b.g}</div><b>${b.t}</b></div>`).join('')}</div>
       <div class="section-title">Einstellungen</div>
       <div class="card">
         <div class="set-row"><span>Design</span><div class="seg" id="theme" style="width:200px"><button data-v="auto">Auto</button><button data-v="dark">Dunkel</button><button data-v="light">Hell</button></div></div>
@@ -580,8 +599,8 @@
           ta.focus(); ta.select();
           let ok = false;
           try { ok = document.execCommand('copy'); } catch (e) { /* */ }
-          if (!ok && navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast('Kopiert ✓')).catch(() => toast('Bitte Code markieren und kopieren'));
-          else toast(ok ? 'Kopiert ✓' : 'Bitte Code markieren und kopieren');
+          if (!ok && navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast('Kopiert')).catch(() => toast('Bitte Code markieren und kopieren'));
+          else toast(ok ? 'Kopiert' : 'Bitte Code markieren und kopieren');
         };
       });
     };
@@ -597,7 +616,7 @@
             if (typeof data.xp !== 'number' || !data.settings) throw new Error('inhalt');
             localStorage.setItem('organik-app-v1', JSON.stringify(data));
             Store.load(); applyTheme(); closeSheet(true); render();
-            toast('Fortschritt wiederhergestellt ✓', 'badge-toast'); FX.win();
+            toast('Fortschritt wiederhergestellt', 'badge-toast'); FX.win();
           } catch (e) { toast('Ungültiger Code'); FX.bad(); }
         };
       });

@@ -24,7 +24,7 @@
   function explain(res) {
     const steps = [];
     const stem = AK.ROOTS[res.len] + 'an';
-    steps.push(`Längste Kette: <b>${res.len} C-Atome</b> → ${stem}` + (res.tricky ? ' <span class="mark yellow">Achtung: Sie verläuft nicht geradlinig!</span>' : ''));
+    steps.push(`Längste Kette: <b>${res.len} C-Atome</b> → ${stem}` + (res.tricky ? ' <span class="mark yellow">Achtung: Sie verläuft nicht geradlinig.</span>' : ''));
     if (res.subs.length) {
       const groups = {};
       res.subs.forEach((s) => { (groups[s.name] = groups[s.name] || []).push(s.loc); });
@@ -81,7 +81,7 @@
         ${settings}
         <div class="q-head"><div class="bar"><i style="width:${i / N * 100}%"></i></div><span class="q-count">${i + 1}/${N}</span></div>
         <div class="mol-stage" id="stage"><span class="formula-tag">${formulaTag(res.spec)}</span>${molSvg(false)}</div>
-        <div class="row" style="margin:10px 0 4px;align-items:center"><span class="muted small" style="font-weight:800">${streak >= 2 ? '🔥 Serie: ' + streak : 'Wie heißt dieses Alkan?'}</span>
+        <div class="row" style="margin:10px 0 4px;align-items:center"><span class="muted small" style="font-weight:500">${streak >= 2 ? 'Serie: ' + streak : 'Wie heißt dieses Alkan?'}</span>
           <div class="seg" id="mode" style="flex:0 0 auto"><button data-v="mc" class="${cfg.mode === 'mc' ? 'on' : ''}">Auswahl</button><button data-v="type" class="${cfg.mode === 'type' ? 'on' : ''}">Tippen</button></div></div>
         <div id="answer" class="mt"></div>`;
       el.querySelector('#fmt').onclick = () => {
@@ -162,7 +162,7 @@
       } else { streak = 0; FX.bad(); }
       Store.save();
       el.querySelector('#stage').innerHTML = `<span class="formula-tag">${formulaTag(res.spec)}</span>` + molSvg('full');
-      const title = ok ? 'Richtig benannt!' : verdict === 'structure' ? 'Fast – Struktur stimmt, Name nicht regelkonform' : 'Leider falsch';
+      const title = ok ? 'Richtig benannt' : verdict === 'structure' ? 'Fast – Struktur stimmt, Name nicht regelkonform' : 'Nicht ganz';
       const extra = typed && !ok ? `<p style="margin:0 0 6px">Deine Eingabe: <b>${esc(typed)}</b></p>` : '';
       const fb = global.Games.showFeedback(ok ? 'good' : verdict === 'structure' ? 'meh' : 'bad', title, '', i === N - 1 ? 'Ergebnis' : 'Nächstes Molekül', () => {
         i++;
@@ -214,11 +214,11 @@
       el.innerHTML = `${A.topbar(title, { close: true, right: `<button class="icon-btn" id="fmt" aria-label="Formelart wechseln">${icon('eye')}</button>` })}
         ${cfg.fixed ? '' : `<div class="seg" id="blvl" style="margin-bottom:10px">${[1, 2, 3].map((l) => `<button data-v="${l}" class="${l === cfg.level ? 'on' : ''}">${LEVEL_NAMES[l]}</button>`).join('')}</div>`}
         <div class="q-head"><div class="bar"><i style="width:${i / N * 100}%"></i></div><span class="q-count">${i + 1}/${N}</span></div>
-        <p class="center muted small" style="margin:0;font-weight:800">Baue dieses Molekül:</p>
+        <p class="center muted small" style="margin:0;font-weight:500">Baue dieses Molekül:</p>
         <div class="target-name">${target}</div>
         <div class="mol-stage" id="stage"><span class="formula-tag">${formulaTag(spec)}</span>${AK.render(spec, { mode: s.formula, clickable: !solved, solution: solved ? AK.nameSpec(spec) : null, numbers: true })}</div>
         <div class="builder-panel">
-          <div class="row" style="align-items:center;margin-bottom:10px"><span style="font-weight:800">Hauptkette</span>
+          <div class="row" style="align-items:center;margin-bottom:10px"><span style="font-weight:500">Hauptkette</span>
             <div class="stepper" style="justify-content:flex-end"><button class="icon-btn" id="minus" aria-label="kürzer">−</button><b style="white-space:nowrap">${spec.n} C</b><button class="icon-btn" id="plus" aria-label="länger">+</button></div></div>
           <p class="muted small" style="margin:0 0 6px;font-weight:700">Position wählen (oder auf ein C-Atom tippen):</p>
           <div class="pos-chips">${Array.from({ length: Math.max(0, spec.n - 2) }, (_, k) => k + 2).map((p) => `<button data-p="${p}" class="${p === sel ? 'on' : ''} ${spec.subs.some((x) => x.pos === p) ? 'has' : ''}">C${p}</button>`).join('') || '<span class="muted small">Kette zu kurz für Seitenketten</span>'}</div>
@@ -261,7 +261,7 @@
         xp += gain;
         Store.data.nomen.built++; Store.save();
         FX.good(); draw();
-        global.Games.showFeedback('good', tries === 1 ? 'Perfekt gebaut!' : 'Geschafft!', `Die Struktur heißt <b>${r.name}</b>.`, i === N - 1 ? 'Ergebnis' : 'Nächster Name', () => {
+        global.Games.showFeedback('good', tries === 1 ? 'Richtig gebaut' : 'Geschafft', `Die Struktur heißt <b>${r.name}</b>.`, i === N - 1 ? 'Ergebnis' : 'Nächster Name', () => {
           i++; if (i >= N) return global.Games.resultScreen(el, { title, right, total: N, xp: xp + (right === N ? 20 : 0), sub: `${right} von ${N} beim ersten Versuch` });
           newTask();
         });
@@ -281,7 +281,7 @@
   A.route('sheet', (el) => {
     const g = Store.game('sheet');
     el.innerHTML = `${A.topbar('Dein Arbeitsblatt')}
-      <div class="chap-head" style="background:linear-gradient(135deg,#f472b6,#f59e0b)"><div class="big-glyph">📄</div><div class="kicker">Vertiefende Übung</div><h1>Isomerie und Nomenklatur von Alkanen</h1><p>Die Aufgaben aus deinem PDF – mit Lösungsweg und Markierungen wie auf dem Blatt.</p></div>
+      <div class="chap-head"><div class="big-glyph">AB</div><div class="kicker"><i style="background:var(--hl-yellow)"></i>Vertiefende Übung</div><h1>Isomerie und Nomenklatur von Alkanen</h1><p>Die Aufgaben aus deinem PDF, mit Lösungsweg und Markierungen wie auf dem Blatt.</p></div>
       <div class="section-title">Arbeitsauftrag 1 · Benennen</div>
       <button class="act" data-go="nomen/sheet"><span class="ic">${icon('hex')}</span><span><b>12 Strukturformeln benennen</b><small>Bestes Ergebnis: ${g.best}/12</small></span><span class="go">${icon('next')}</span></button>
       <div class="section-title">Arbeitsauftrag 2 · Zeichnen</div>
@@ -293,7 +293,7 @@
       const spec = AK.parseName(name);
       const res = AK.nameSpec(spec);
       const part = k < SHEET_NAME.length ? `1.${k + 1}` : `2.${k - SHEET_NAME.length + 1}`;
-      const item = h(`<details class="card" style="margin-bottom:10px"><summary style="font-weight:900;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center"><span class="chip">${part}</span>${name}</summary><div class="mol-stage mt" style="min-height:120px"></div></details>`);
+      const item = h(`<details class="card" style="margin-bottom:10px"><summary style="font-weight:600;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center"><span class="chip">${part}</span>${name}</summary><div class="mol-stage mt" style="min-height:120px"></div></details>`);
       item.addEventListener('toggle', () => {
         if (item.open) item.querySelector('.mol-stage').innerHTML = `<span class="formula-tag">${formulaTag(spec)}</span>` + AK.render(spec, { mode: 'condensed', solution: res, numbers: true });
       });

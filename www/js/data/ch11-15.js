@@ -21,7 +21,7 @@
       { t: 'Aromatizität (Hückel)', h: `
         <p>Ein Molekül ist <b>aromatisch</b>, wenn es</p>
         <ol class="steps"><li><b>cyclisch</b> und <b>planar</b> ist,</li><li>ein <b>durchgehend konjugiertes</b> π-System besitzt (jedes Ringatom ist sp²-hybridisiert),</li><li><b>(4n + 2) π-Elektronen</b> enthält (n = 0, 1, 2 … → 2, 6, 10 …).</li></ol>
-        <p>Benzol: 6 π-Elektronen → n = 1 ✓.</p>
+        <p>Benzol: 6 π-Elektronen → n = 1, also aromatisch.</p>
         <div class="tri"><figure>${L('phenol', { u: 28 })}<figcaption>Phenol</figcaption></figure><figure>${L('toluol', { u: 28 })}<figcaption>Toluol (Methylbenzol)</figcaption></figure><figure>${L('ethylbenzol', { u: 28 })}<figcaption>Ethylbenzol</figcaption></figure></div>
         <p>Zweifach substituierte Benzole: <b>ortho</b> (1,2), <b>meta</b> (1,3), <b>para</b> (1,4).</p>` },
       { t: 'Elektrophile aromatische Substitution', h: `

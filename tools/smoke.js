@@ -29,7 +29,12 @@ const server = http.createServer((req, res) => {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   const shot = async (name) => page.screenshot({ path: path.join(out, name + '.png'), fullPage: !!process.env.FULL });
-  const goto = async (hash) => { await page.goto(base + '#/' + hash); await page.waitForTimeout(350); };
+  const goto = async (hash) => {
+    const same = await page.evaluate((h) => location.hash === '#/' + h, hash).catch(() => false);
+    await page.goto(base + '#/' + hash);
+    if (same) await page.evaluate(() => App.render());
+    await page.waitForTimeout(350);
+  };
   const clickFirst = async (sel) => {
     const el = await page.$(sel);
     if (!el) return false;
@@ -49,7 +54,7 @@ const server = http.createServer((req, res) => {
   await goto('home'); await shot('01-home'); await overflow('home');
   await goto('learn'); await shot('02-learn');
   const chapters = await page.evaluate(() => App.CH.map((c) => ({ id: c.id, n: c.sections.length })));
-  for (const c of chapters) {
+  for (const c of (process.env.ONLY_TAIL ? [] : chapters)) {
     console.log('chapter', c.id, errors.length, 'errors so far');
     await goto('chapter/' + c.id); await overflow('chapter ' + c.id);
     if (c.id === 'alkane') await shot('03-chapter');
@@ -75,13 +80,15 @@ const server = http.createServer((req, res) => {
     await goto('cards/' + c.id);
     for (let k = 0; k < 10; k++) { if (!(await clickFirst('#fc'))) break; if (c.id === 'grundlagen' && k === 0) { await page.waitForTimeout(500); await shot('09-card'); } await clickFirst(k % 3 ? '#yes' : '#no'); }
   }
-  for (const lvl of [1, 2, 3]) {
+  for (const lvl of (process.env.ONLY_TAIL ? [3] : [1, 2, 3])) {
     await goto('nomen');
     await clickFirst(`#lvl [data-v="${lvl}"]`);
     if (lvl === 2) await shot('10-nomen');
     for (let k = 0; k < 10; k++) { await clickFirst('.opt'); if (lvl === 3 && k === 0) { await page.waitForTimeout(400); await shot('11-nomen-solution'); } await nextFb(); await overflow('nomen'); }
   }
   await goto('nomen'); await clickFirst('#mode [data-v="type"]');
+  if (!(await page.$('#inp'))) { await page.waitForTimeout(800); await clickFirst('#mode [data-v="type"]'); }
+  await page.waitForSelector('#inp', { timeout: 5000 });
   await page.fill('#inp', '2-Methylpentan'); await clickFirst('#check'); await page.waitForTimeout(400); await shot('12-nomen-typed');
   await nextFb(); await clickFirst('#fmt'); await shot('13-nomen-condensed');
   await goto('nomen/sheet'); for (let k = 0; k < 13; k++) { await clickFirst('.opt'); await nextFb(); }

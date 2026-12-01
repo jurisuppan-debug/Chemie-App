@@ -273,7 +273,7 @@ svg.mol .hl-chain-box { fill: var(--hl-yellow); }
 svg.mol .hl-sub { stroke-width: 11; stroke-linecap: round; opacity: 0.55; }
 svg.mol .hl-dot { opacity: 0.5; }
 svg.mol .hl-sub-box { fill: none; stroke-width: 3; }
-svg.mol .loc { fill: var(--acc2); font-weight: 900; font-size: 14px; text-anchor: middle; }
+svg.mol .loc { fill: var(--acc2); font-weight: 900; font-size: 14px; text-anchor: middle; paint-order: stroke; stroke: var(--card-solid); stroke-width: 4px; stroke-linejoin: round; }
 svg.mol.condensed .loc { text-anchor: end; font-size: 13px; }
 svg.mol .tap { fill: transparent; cursor: pointer; }
 svg.mol .tap.sel { fill: rgba(139, 108, 255, 0.25); stroke: var(--acc); stroke-width: 2; stroke-dasharray: 4 3; }

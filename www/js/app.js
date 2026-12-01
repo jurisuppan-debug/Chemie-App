@@ -313,9 +313,15 @@
   }
 
   /* ---------- Startseite ---------- */
+  // Serie/Tages-XP nur anzeigen, wenn sie noch aktuell sind (gezählt wird nur an Tagen mit Lernaktivität)
+  function liveStreak() {
+    const d = Store.data, t = todayKey();
+    return d.lastDay && dayDiff(d.lastDay, t) <= 1 ? d.streak : 0;
+  }
+  function liveTodayXp() { return Store.data.todayKey === todayKey() ? Store.data.todayXp : 0; }
+
   route('home', (el) => {
     const d = Store.data;
-    touchDay(); Store.save();
     const lv = levelOf(d.xp);
     const nc = nextChapter();
     const ns = Store.data.chapters[nc.id];
@@ -324,7 +330,7 @@
     const mist = Object.keys(d.mistakes).length;
     el.innerHTML = `
       <div class="hello"><div><p>${greeting()} 👋</p><h1>Organik meistern</h1></div>
-        <div class="chips"><span class="chip flame">${icon('flame')}${d.streak}</span></div></div>
+        <div class="chips"><span class="chip flame">${icon('flame')}${liveStreak()}</span></div></div>
       <div class="hero" style="background:${gradOf(nc)}">
         <div class="glyph-bg">${nc.glyph}</div>
         <small style="font-weight:900;letter-spacing:1.2px;opacity:.85;position:relative;z-index:1">KAPITEL ${nc.nr} · ${readN}/${nc.sections.length} GELESEN</small>
@@ -333,8 +339,8 @@
         <div class="row"><button class="btn white" data-go="chapter/${nc.id}">${readN ? 'Weiterlernen' : 'Starten'} ${icon('next')}</button></div>
       </div>
       <div class="card goal mt">
-        ${ring(d.todayXp / d.dailyGoal, Math.min(100, Math.round(d.todayXp / d.dailyGoal * 100)) + '%')}
-        <div class="txt"><b>Tagesziel</b><p>${d.todayXp} / ${d.dailyGoal} XP heute · Level ${lv.lvl} ${lv.title}</p><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div>
+        ${ring(liveTodayXp() / d.dailyGoal, Math.min(100, Math.round(liveTodayXp() / d.dailyGoal * 100)) + '%')}
+        <div class="txt"><b>Tagesziel</b><p>${liveTodayXp()} / ${d.dailyGoal} XP heute · Level ${lv.lvl} ${lv.title}</p><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div>
       </div>
       <div class="section-title">Schnellstart</div>
       <div class="grid2">
@@ -530,7 +536,7 @@
     const s = d.settings;
     el.innerHTML = `<div class="hello"><div><p>Dein Fortschritt</p><h1>Profil</h1></div></div>
       <div class="card level-card"><div class="avatar">${lv.lvl}</div><div style="flex:1"><b style="font-size:19px">${lv.title}</b><div class="muted small">${d.xp} XP · noch ${lv.toNext} XP bis Level ${lv.lvl + 1}</div><div class="bar"><i style="width:${lv.pct * 100}%"></i></div></div></div>
-      <div class="stats3"><div class="stat"><b>${d.streak}</b><small>Tage Serie</small></div><div class="stat"><b>${acc}%</b><small>Trefferquote</small></div><div class="stat"><b>${d.stats.answered}</b><small>Antworten</small></div></div>
+      <div class="stats3"><div class="stat"><b>${liveStreak()}</b><small>Tage Serie</small></div><div class="stat"><b>${acc}%</b><small>Trefferquote</small></div><div class="stat"><b>${d.stats.answered}</b><small>Antworten</small></div></div>
       <div class="card"><b>Diese Woche</b><div class="week">${days.map((x) => `<div class="d"><i><u style="height:${Math.round(x.v / max * 100)}%"></u></i>${x.l}</div>`).join('')}</div></div>
       <div class="section-title">Abzeichen · ${Object.keys(d.badges).length}/${BADGES.length}</div>
       <div class="badges">${BADGES.map((b) => `<div class="badge ${d.badges[b.id] ? '' : 'locked'}"><div class="em" style="font-size:${b.g.length > 3 ? 11 : b.g.length > 2 ? 14 : 18}px">${b.g}</div><b>${b.t}</b></div>`).join('')}</div>
